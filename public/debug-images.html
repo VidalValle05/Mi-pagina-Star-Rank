@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug Imágenes StarRank</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .test-section {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .image-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        .image-item {
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            overflow: hidden;
+            background: #f9f9f9;
+        }
+        .image-item img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            display: block;
+        }
+        .image-info {
+            padding: 10px;
+            font-size: 12px;
+        }
+        .status {
+            display: inline-block;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 10px;
+            font-weight: bold;
+            margin-top: 5px;
+        }
+        .status.success { background: #d4edda; color: #155724; }
+        .status.error { background: #f8d7da; color: #721c24; }
+        .status.loading { background: #fff3cd; color: #856404; }
+        .console-output {
+            background: #1a1a1a;
+            color: #00ff00;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            max-height: 300px;
+            overflow-y: auto;
+            margin-top: 15px;
+        }
+        .btn {
+            background: #ff6b35;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .btn:hover {
+            background: #e55a2b;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 Debug de Imágenes - StarRank</h1>
+        
+        <div class="test-section">
+            <h2>🎯 Test de URLs de Restaurantes</h2>
+            <p>Verificando las imágenes reales de los restaurantes en Firebase</p>
+            
+            <button class="btn" onclick="testRestaurantImages()">🔄 Probar Imágenes de Restaurantes</button>
+            <button class="btn" onclick="clearConsole()">🗑️ Limpiar Consola</button>
+            
+            <div id="restaurant-images" class="image-grid"></div>
+            <div id="console-output" class="console-output"></div>
+        </div>
+        
+        <div class="test-section">
+            <h2>🧪 Test Manual de URLs</h2>
+            <p>Prueba URLs específicas manualmente</p>
+            
+            <input type="text" id="manual-url" placeholder="https://i.imgur.com/w7o2D0k.jpeg" style="width: 70%; padding: 8px; margin-right: 10px;">
+            <button class="btn" onclick="testManualUrl()">🔍 Probar URL</button>
+            
+            <div id="manual-test" class="image-grid"></div>
+        </div>
+        
+        <div class="test-section">
+            <h2>📊 Información del Navegador</h2>
+            <div id="browser-info"></div>
+        </div>
+    </div>
+
+    <script>
+        let consoleOutput = [];
+        
+        function log(message, type = 'info') {
+            const timestamp = new Date().toLocaleTimeString();
+            const logEntry = `[${timestamp}] ${message}`;
+            consoleOutput.push(logEntry);
+            
+            const consoleDiv = document.getElementById('console-output');
+            if (consoleDiv) {
+                consoleDiv.innerHTML = consoleOutput.slice(-50).join('\n');
+                consoleDiv.scrollTop = consoleDiv.scrollHeight;
+            }
+            
+            console.log(message);
+        }
+        
+        function clearConsole() {
+            consoleOutput = [];
+            document.getElementById('console-output').innerHTML = '';
+        }
+        
+        // URLs de restaurantes reales
+        const restaurantData = [
+            {
+                name: "El Mirador -Bar Terraza",
+                urls: [
+                    "https://i.imgur.com/w7o2D0k.jpeg",
+                    "https://i.imgur.com/Zs7OZZ3.jpeg",
+                    "https://i.imgur.com/mVimI27.jpeg"
+                ]
+            },
+            {
+                name: "Mijuna-Bar",
+                urls: [
+                    "https://i.imgur.com/dFfkhE6.jpeg",
+                    "https://i.imgur.com/JzDCHJK.jpeg",
+                    "https://i.imgur.com/TtS4EDM.jpeg"
+                ]
+            },
+            {
+                name: "Casa vieja Restaurante",
+                urls: [
+                    "https://i.imgur.com/3WCaDtO.jpeg",
+                    "https://i.imgur.com/dgfpYQU.jpeg"
+                ]
+            },
+            {
+                name: "El Bodegón",
+                urls: [
+                    "https://i.imgur.com/cBAeR1X.jpeg",
+                    "https://i.imgur.com/lMvdO0H.jpeg",
+                    "https://i.imgur.com/xiG2kC0.jpeg"
+                ]
+            },
+            {
+                name: "Donde Nando (Unsplash)",
+                urls: [
+                    "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=400&h=300&fit=crop",
+                    "https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=400&h=300&fit=crop"
+                ]
+            }
+        ];
+        
+        function createImageElement(url, name, index) {
+            const imageItem = document.createElement('div');
+            imageItem.className = 'image-item';
+            
+            const img = document.createElement('img');
+            img.src = url;
+            img.alt = `${name} - Imagen ${index + 1}`;
+            
+            const info = document.createElement('div');
+            info.className = 'image-info';
+            
+            const status = document.createElement('div');
+            status.className = 'status loading';
+            status.textContent = '⏳ Cargando...';
+            
+            info.innerHTML = `
+                <strong>${name}</strong><br>
+                <small>${url}</small>
+            `;
+            info.appendChild(status);
+            
+            img.onload = function() {
+                status.className = 'status success';
+                status.textContent = `✅ ${this.naturalWidth}x${this.naturalHeight}`;
+                log(`✅ ${name} - Imagen ${index + 1} cargada: ${this.naturalWidth}x${this.naturalHeight}`);
+            };
+            
+            img.onerror = function() {
+                status.className = 'status error';
+                status.textContent = '❌ Error';
+                log(`❌ ${name} - Imagen ${index + 1} falló: ${url}`);
+                
+                // Mostrar placeholder
+                this.style.display = 'none';
+                const placeholder = document.createElement('div');
+                placeholder.style.cssText = 'width:100%;height:150px;background:#f0f0f0;display:flex;align-items:center;justify-content:center;color:#666;';
+                placeholder.textContent = '❌ Error de carga';
+                imageItem.insertBefore(placeholder, info);
+            };
+            
+            imageItem.appendChild(img);
+            imageItem.appendChild(info);
+            
+            return imageItem;
+        }
+        
+        function testRestaurantImages() {
+            log('🔍 Iniciando test de imágenes de restaurantes...');
+            
+            const container = document.getElementById('restaurant-images');
+            container.innerHTML = '';
+            
+            restaurantData.forEach(restaurant => {
+                log(`📊 Probando restaurante: ${restaurant.name}`);
+                
+                restaurant.urls.forEach((url, index) => {
+                    const imageElement = createImageElement(url, restaurant.name, index);
+                    container.appendChild(imageElement);
+                });
+            });
+        }
+        
+        function testManualUrl() {
+            const url = document.getElementById('manual-url').value.trim();
+            if (!url) {
+                alert('Por favor ingresa una URL');
+                return;
+            }
+            
+            log(`🔍 Probando URL manual: ${url}`);
+            
+            const container = document.getElementById('manual-test');
+            container.innerHTML = '';
+            
+            const imageElement = createImageElement(url, 'Test Manual', 0);
+            container.appendChild(imageElement);
+        }
+        
+        function showBrowserInfo() {
+            const info = document.getElementById('browser-info');
+            info.innerHTML = `
+                <p><strong>User Agent:</strong> ${navigator.userAgent}</p>
+                <p><strong>Cookies Habilitadas:</strong> ${navigator.cookieEnabled ? 'Sí' : 'No'}</p>
+                <p><strong>Idioma:</strong> ${navigator.language}</p>
+                <p><strong>Plataforma:</strong> ${navigator.platform}</p>
+                <p><strong>URL Actual:</strong> ${window.location.href}</p>
+                <p><strong>Referrer:</strong> ${document.referrer || 'Ninguno'}</p>
+                <p><strong>Protocolo:</strong> ${window.location.protocol}</p>
+            `;
+        }
+        
+        // Inicializar al cargar la página
+        window.addEventListener('load', function() {
+            log('🚀 Debug de imágenes iniciado');
+            showBrowserInfo();
+            
+            // Auto-test después de 1 segundo
+            setTimeout(testRestaurantImages, 1000);
+        });
+        
+        // Capturar errores globales
+        window.addEventListener('error', function(e) {
+            log(`❌ Error global: ${e.message} en ${e.filename}:${e.lineno}`);
+        });
+    </script>
+</body>
+</html>

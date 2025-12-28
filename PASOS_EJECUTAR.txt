@@ -1,0 +1,141 @@
+═══════════════════════════════════════════════════════════════
+  PASOS PARA EJECUTAR LA PÁGINA WEB - STARRANK NICARAGUA
+═══════════════════════════════════════════════════════════════
+
+📋 REQUISITOS PREVIOS:
+   ✓ Node.js instalado (versión 18 o superior)
+   ✓ npm instalado (viene con Node.js)
+   ✓ Conexión a internet
+
+───────────────────────────────────────────────────────────────
+
+🚀 PASO 1: ABRIR TERMINAL
+   
+   Abre PowerShell o CMD y navega a la carpeta:
+   cd starrank-web
+
+───────────────────────────────────────────────────────────────
+
+📦 PASO 2: INSTALAR DEPENDENCIAS (Solo la primera vez)
+   
+   npm install
+   
+   ⏱️ Esto tomará 2-3 minutos
+   ✅ Verás muchas líneas de texto, es normal
+
+───────────────────────────────────────────────────────────────
+
+🔧 PASO 3: CONFIGURAR FIREBASE
+   
+   Edita el archivo: lib/firebase.ts
+   
+   Reemplaza las credenciales con las de tu proyecto Firebase
+   (las mismas que usas en la app Android)
+
+───────────────────────────────────────────────────────────────
+
+▶️ PASO 4: EJECUTAR EL SERVIDOR
+   
+   npm run dev
+   
+   ✅ Verás un mensaje como:
+      "ready - started server on 0.0.0.0:3000"
+      "Local: http://localhost:3000"
+
+───────────────────────────────────────────────────────────────
+
+🌐 PASO 5: ABRIR EN EL NAVEGADOR
+   
+   Abre tu navegador favorito y ve a:
+   
+   http://localhost:3000
+   
+   ✅ Deberías ver la página principal de QualiRate
+
+───────────────────────────────────────────────────────────────
+
+✨ LO QUE VERÁS:
+
+   ✓ Navbar con logo "StarRank" y menú (Inicio, Nosotros, Contacto)
+   ✓ Botón "Iniciar Sesión" color naranja
+   ✓ Título grande: "Encuentra los mejores bares y restaurantes..."
+   ✓ Barra de búsqueda
+   ✓ Mapa de Nicaragua con ciudades marcadas
+   ✓ Sección "Top 10 restaurantes más valorados esta semana"
+   ✓ Tarjetas de restaurantes con:
+     - Imagen del restaurante
+     - Nombre
+     - Estrellas de calificación
+     - Tipo de comida
+     - Descripción corta
+   ✓ Footer con enlaces (About, Contact, Terms of Service)
+
+───────────────────────────────────────────────────────────────
+
+🛑 PARA DETENER EL SERVIDOR:
+   
+   Presiona: Ctrl + C en la terminal
+
+───────────────────────────────────────────────────────────────
+
+❌ PROBLEMAS COMUNES:
+
+   1. "npm no se reconoce como comando"
+      → Instala Node.js desde: https://nodejs.org/
+   
+   2. "Cannot find module 'next'"
+      → Ejecuta: npm install
+   
+   3. "Puerto 3000 ya está en uso"
+      → Cierra otras aplicaciones que usen el puerto 3000
+      → O usa: npm run dev -- -p 3001
+   
+   4. "Los restaurantes no aparecen"
+      → Verifica la configuración de Firebase
+      → Asegúrate de tener restaurantes en Firestore
+   
+   5. "Página en blanco"
+      → Abre la consola del navegador (F12)
+      → Verifica errores en la consola
+
+───────────────────────────────────────────────────────────────
+
+📁 ARCHIVOS IMPORTANTES:
+
+   ✓ app/page.tsx              → Página principal
+   ✓ components/Navbar.tsx     → Barra de navegación
+   ✓ components/Footer.tsx     → Pie de página
+   ✓ components/RestaurantCard.tsx → Tarjeta de restaurante
+   ✓ lib/firebase.ts           → Configuración de Firebase
+   ✓ types/index.ts            → Tipos de TypeScript
+
+───────────────────────────────────────────────────────────────
+
+🎨 DISEÑO:
+
+   El diseño está basado en la imagen de referencia:
+   
+   ✓ Estilo minimalista y profesional
+   ✓ Colores: Naranja (#FB923C) y Gris
+   ✓ Logo: QualiRate con estrella naranja
+   ✓ Tipografía limpia
+   ✓ Responsive (móvil, tablet, desktop)
+   ✓ Todo en español
+
+───────────────────────────────────────────────────────────────
+
+✅ VERIFICACIÓN FINAL:
+
+   □ Node.js instalado
+   □ npm install ejecutado sin errores
+   □ Firebase configurado en lib/firebase.ts
+   □ npm run dev ejecutándose
+   □ Navegador abierto en http://localhost:3000
+   □ Página cargando correctamente
+   □ Restaurantes apareciendo (si hay datos en Firebase)
+
+───────────────────────────────────────────────────────────────
+
+🎉 ¡LISTO! Tu página web está funcionando.
+
+═══════════════════════════════════════════════════════════════

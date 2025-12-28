@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug Admin Upload</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1000px;
+            margin: 20px auto;
+            padding: 20px;
+        }
+        .section {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .btn {
+            background: #ff6b35;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .btn:hover {
+            background: #e55a2b;
+        }
+        .log {
+            background: #1a1a1a;
+            color: #00ff00;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            max-height: 400px;
+            overflow-y: auto;
+            margin-top: 15px;
+        }
+        .preview {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+        }
+        .preview img {
+            width: 100%;
+            height: 120px;
+            object-fit: cover;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔧 Debug Panel Admin - Upload</h1>
+    <p>Replica exacta del proceso de subida del panel de administración</p>
+    
+    <div class="section">
+        <h2>📁 Seleccionar Imágenes</h2>
+        <input type="file" id="fileInput" accept="image/*" multiple>
+        <div id="preview" class="preview"></div>
+        <p id="fileInfo"></p>
+    </div>
+    
+    <div class="section">
+        <h2>🚀 Proceso de Subida</h2>
+        <button class="btn" onclick="testUpload()" id="uploadBtn" disabled>
+            🚀 Probar Subida (Igual que Admin Panel)
+        </button>
+        <button class="btn" onclick="clearLog()">🗑️ Limpiar Log</button>
+    </div>
+    
+    <div class="section">
+        <h2>📊 Resultados</h2>
+        <div id="results"></div>
+    </div>
+    
+    <div class="section">
+        <h2>📋 Log Detallado</h2>
+        <div id="log" class="log"></div>
+    </div>
+
+    <script>
+        const IMGUR_CLIENT_ID = '546c25a59c58ad7';
+        const IMGUR_UPLOAD_URL = 'https://api.imgur.com/3/image';
+        
+        let selectedFiles = [];
+        let logs = [];
+        
+        function log(message) {
+            const timestamp = new Date().toLocaleTimeString();
+            const logEntry = `[${timestamp}] ${message}`;
+            logs.push(logEntry);
+            
+            const logDiv = document.getElementById('log');
+            logDiv.innerHTML = logs.join('\n');
+            logDiv.scrollTop = logDiv.scrollHeight;
+            
+            console.log(message);
+        }
+        
+        function clearLog() {
+            logs = [];
+            document.getElementById('log').innerHTML = '';
+            document.getElementById('results').innerHTML = '';
+        }
+        
+        // Validación exacta del panel admin
+        function validateImageFileFixed(file) {
+            log(`🔍 Validando archivo: ${file.name}`);
+            
+            if (!file) {
+                log('❌ Archivo no existe');
+                return false;
+            }
+            
+            const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'];
+            if (!validTypes.includes(file.type)) {
+                log(`❌ Tipo inválido: ${file.type}. Válidos: ${validTypes.join(', ')}`);
+                return false;
+            }
+            
+            const maxSize = 20 * 1024 * 1024;
+            if (file.size > maxSize) {
+                log(`❌ Archivo muy grande: ${(file.size / 1024 / 1024).toFixed(2)}MB (máximo 20MB)`);
+                return false;
+            }
+            
+            if (file.size < 1024) {
+                log(`❌ Archivo muy pequeño: ${file.size} bytes (mínimo 1KB)`);
+                return false;
+            }
+            
+            log(`✅ Archivo válido: ${file.name} (${(file.size / 1024).toFixed(2)} KB)`);
+            return true;
+        }
+        
+        // Subida exacta del panel admin
+        async function uploadImageToImgurFixed(file) {
+            log(`🚀 Subiendo imagen: ${file.name}`);
+            
+            try {
+                if (!validateImageFileFixed(file)) {
+                    throw new Error(`Archivo inválido: ${file.name}`);
+                }
+                
+                const formData = new FormData();
+                formData.append('image', file);
+                
+                log('🌐 Enviando a Imgur API...');
+                
+                const response = await fetch(IMGUR_UPLOAD_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Client-ID ${IMGUR_CLIENT_ID}`,
+                        'Accept': 'application/json'
+                    },
+                    body: formData
+                });
+                
+                log(`📊 Status: ${response.status} ${response.statusText}`);
+                
+                const responseText = await response.text();
+                log(`📋 Respuesta raw: ${responseText.substring(0, 200)}...`);
+                
+                if (!response.ok) {
+                    log(`❌ Error HTTP: ${responseText}`);
+                    
+                    if (response.status === 429) {
+                        throw new Error('Límite de subidas excedido. Espera unos minutos.');
+                    } else if (response.status === 400) {
+                        throw new Error('Archivo inválido. Verifica que sea una imagen válida.');
+                    } else if (response.status === 403) {
+                        throw new Error('Acceso denegado. Verifica la configuración.');
+                    } else {
+                        throw new Error(`Error HTTP ${response.status}: ${responseText}`);
+                    }
+                }
+                
+                let result;
+                try {
+                    result = JSON.parse(responseText);
+                } catch (parseError) {
+                    log(`❌ Error parseando JSON: ${parseError}`);
+                    throw new Error('Respuesta inválida del servidor');
+                }
+                
+                log(`📋 Respuesta parseada: ${JSON.stringify(result, null, 2)}`);
+                
+                if (result.success && result.data?.link) {
+                    const imageUrl = result.data.link;
+                    log(`✅ Imagen subida exitosamente: ${imageUrl}`);
+                    return imageUrl;
+                } else {
+                    log(`❌ Respuesta sin éxito: ${JSON.stringify(result)}`);
+                    throw new Error('La subida falló en el servidor de Imgur');
+                }
+                
+            } catch (error) {
+                log(`❌ Error completo: ${error.message}`);
+                throw error;
+            }
+        }
+        
+        // Event listeners
+        document.getElementById('fileInput').addEventListener('change', function(e) {
+            selectedFiles = Array.from(e.target.files);
+            
+            if (selectedFiles.length === 0) {
+                document.getElementById('uploadBtn').disabled = true;
+                return;
+            }
+            
+            log(`📁 ${selectedFiles.length} archivo(s) seleccionado(s)`);
+            
+            // Mostrar previews
+            const previewDiv = document.getElementById('preview');
+            previewDiv.innerHTML = '';
+            
+            selectedFiles.forEach((file, index) => {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const img = document.createElement('img');
+                    img.src = e.target.result;
+                    previewDiv.appendChild(img);
+                };
+                reader.readAsDataURL(file);
+                
+                log(`📄 ${index + 1}. ${file.name} (${file.type}, ${(file.size / 1024).toFixed(2)} KB)`);
+            });
+            
+            document.getElementById('fileInfo').textContent = 
+                `${selectedFiles.length} imagen(es) seleccionada(s)`;
+            document.getElementById('uploadBtn').disabled = false;
+        });
+        
+        async function testUpload() {
+            if (selectedFiles.length === 0) {
+                alert('Selecciona imágenes primero');
+                return;
+            }
+            
+            log('🚀 ===== INICIANDO PROCESO DE SUBIDA =====');
+            
+            const uploadBtn = document.getElementById('uploadBtn');
+            uploadBtn.disabled = true;
+            uploadBtn.textContent = '⏳ Subiendo...';
+            
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.innerHTML = '<h3>📊 Resultados en tiempo real:</h3>';
+            
+            try {
+                // Validar archivos (igual que admin panel)
+                const validFiles = selectedFiles.filter(file => validateImageFileFixed(file));
+                
+                if (validFiles.length === 0) {
+                    throw new Error('No hay archivos válidos para subir');
+                }
+                
+                log(`📤 Subiendo ${validFiles.length} archivos válidos...`);
+                
+                const results = [];
+                
+                // Subir uno por uno (igual que admin panel)
+                for (let i = 0; i < validFiles.length; i++) {
+                    const file = validFiles[i];
+                    
+                    try {
+                        log(`\n📤 Subiendo imagen ${i + 1}/${validFiles.length}...`);
+                        
+                        const url = await uploadImageToImgurFixed(file);
+                        results.push(url);
+                        
+                        // Mostrar resultado inmediato
+                        resultsDiv.innerHTML += `
+                            <div style="margin: 10px 0; padding: 10px; background: #d4edda; border-radius: 5px;">
+                                <strong>✅ ${file.name}</strong><br>
+                                <a href="${url}" target="_blank">${url}</a><br>
+                                <img src="${url}" style="max-width: 200px; margin-top: 5px;">
+                            </div>
+                        `;
+                        
+                        log(`✅ Imagen ${i + 1} completada: ${url}`);
+                        
+                        // Esperar entre subidas
+                        if (i < validFiles.length - 1) {
+                            log('⏳ Esperando 1.5 segundos...');
+                            await new Promise(resolve => setTimeout(resolve, 1500));
+                        }
+                        
+                    } catch (error) {
+                        log(`❌ Error subiendo ${file.name}: ${error.message}`);
+                        
+                        resultsDiv.innerHTML += `
+                            <div style="margin: 10px 0; padding: 10px; background: #f8d7da; border-radius: 5px;">
+                                <strong>❌ ${file.name}</strong><br>
+                                Error: ${error.message}
+                            </div>
+                        `;
+                        
+                        throw error; // Fallar completamente como en admin panel
+                    }
+                }
+                
+                log(`\n✅ ===== PROCESO COMPLETADO EXITOSAMENTE =====`);
+                log(`📊 Total subidas: ${results.length}`);
+                log(`📋 URLs: ${JSON.stringify(results, null, 2)}`);
+                
+                resultsDiv.innerHTML += `
+                    <div style="margin-top: 20px; padding: 15px; background: #d1ecf1; border-radius: 5px;">
+                        <h4>🎉 ¡Proceso Completado!</h4>
+                        <p><strong>Total subidas:</strong> ${results.length}</p>
+                        <p><strong>URLs generadas:</strong></p>
+                        <ul>
+                            ${results.map(url => `<li><a href="${url}" target="_blank">${url}</a></li>`).join('')}
+                        </ul>
+                    </div>
+                `;
+                
+            } catch (error) {
+                log(`❌ ===== PROCESO FALLÓ =====`);
+                log(`Error: ${error.message}`);
+                
+                resultsDiv.innerHTML += `
+                    <div style="margin-top: 20px; padding: 15px; background: #f8d7da; border-radius: 5px;">
+                        <h4>❌ Error en el Proceso</h4>
+                        <p>${error.message}</p>
+                    </div>
+                `;
+                
+                alert(`Error: ${error.message}`);
+            } finally {
+                uploadBtn.disabled = false;
+                uploadBtn.textContent = '🚀 Probar Subida (Igual que Admin Panel)';
+            }
+        }
+        
+        log('🚀 Debug Admin Upload iniciado');
+        log(`🔑 Client ID: ${IMGUR_CLIENT_ID}`);
+        log(`🌐 API URL: ${IMGUR_UPLOAD_URL}`);
+    </script>
+</body>
+</html>

@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Directo de Imágenes</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1000px;
+            margin: 20px auto;
+            padding: 20px;
+        }
+        .test-image {
+            width: 200px;
+            height: 150px;
+            object-fit: cover;
+            border: 2px solid #ddd;
+            margin: 10px;
+            border-radius: 8px;
+        }
+        .success { border-color: #28a745; }
+        .error { border-color: #dc3545; }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px;
+        }
+        .card {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 15px;
+            background: white;
+        }
+        .status {
+            padding: 5px 10px;
+            border-radius: 3px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+        .status.success { background: #d4edda; color: #155724; }
+        .status.error { background: #f8d7da; color: #721c24; }
+        .status.loading { background: #fff3cd; color: #856404; }
+    </style>
+</head>
+<body>
+    <h1>🧪 Test Directo de Imágenes de Restaurantes</h1>
+    <p>Probando las URLs exactas que están en Firebase</p>
+    
+    <div id="results" class="grid"></div>
+    
+    <div style="margin-top: 30px; padding: 20px; background: #f8f9fa; border-radius: 8px;">
+        <h3>📊 Resumen</h3>
+        <p id="summary">Cargando...</p>
+    </div>
+
+    <script>
+        // URLs exactas de Firebase
+        const restaurantImages = [
+            {
+                name: "prueba",
+                urls: [
+                    "https://i.imgur.com/w7o2D0k.jpeg",
+                    "https://i.imgur.com/dFfkhE6.jpeg",
+                    "https://i.imgur.com/3WCaDtO.jpeg"
+                ]
+            },
+            {
+                name: "Donde Nando",
+                urls: [
+                    "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=400&h=300&fit=crop",
+                    "https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=400&h=300&fit=crop",
+                    "https://images.unsplash.com/photo-1514933651103-005eec06c04b?w=400&h=300&fit=crop",
+                    "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=400&h=300&fit=crop"
+                ]
+            },
+            {
+                name: "El Mirador -Bar Terraza",
+                urls: [
+                    "https://i.imgur.com/w7o2D0k.jpeg",
+                    "https://i.imgur.com/Zs7OZZ3.jpeg",
+                    "https://i.imgur.com/mVimI27.jpeg"
+                ]
+            },
+            {
+                name: "Mijuna-Bar",
+                urls: [
+                    "https://i.imgur.com/dFfkhE6.jpeg",
+                    "https://i.imgur.com/JzDCHJK.jpeg",
+                    "https://i.imgur.com/TtS4EDM.jpeg"
+                ]
+            },
+            {
+                name: "Casa vieja Restaurante",
+                urls: [
+                    "https://i.imgur.com/3WCaDtO.jpeg",
+                    "https://i.imgur.com/dgfpYQU.jpeg"
+                ]
+            },
+            {
+                name: "El Bodegón",
+                urls: [
+                    "https://i.imgur.com/cBAeR1X.jpeg",
+                    "https://i.imgur.com/lMvdO0H.jpeg",
+                    "https://i.imgur.com/xiG2kC0.jpeg"
+                ]
+            }
+        ];
+        
+        let totalImages = 0;
+        let loadedImages = 0;
+        let failedImages = 0;
+        
+        function updateSummary() {
+            document.getElementById('summary').innerHTML = `
+                <strong>Total imágenes:</strong> ${totalImages}<br>
+                <strong>Cargadas exitosamente:</strong> ${loadedImages}<br>
+                <strong>Fallidas:</strong> ${failedImages}<br>
+                <strong>Porcentaje de éxito:</strong> ${totalImages > 0 ? ((loadedImages / totalImages) * 100).toFixed(1) : 0}%
+            `;
+        }
+        
+        function createImageTest(url, restaurantName, index) {
+            totalImages++;
+            
+            const card = document.createElement('div');
+            card.className = 'card';
+            
+            const title = document.createElement('h4');
+            title.textContent = `${restaurantName} - Imagen ${index + 1}`;
+            
+            const img = document.createElement('img');
+            img.className = 'test-image';
+            img.src = url;
+            img.alt = `${restaurantName} - Imagen ${index + 1}`;
+            
+            const status = document.createElement('div');
+            status.className = 'status loading';
+            status.textContent = '⏳ Cargando...';
+            
+            const urlDiv = document.createElement('div');
+            urlDiv.style.fontSize = '11px';
+            urlDiv.style.color = '#666';
+            urlDiv.style.wordBreak = 'break-all';
+            urlDiv.style.marginTop = '5px';
+            urlDiv.textContent = url;
+            
+            img.onload = function() {
+                img.className += ' success';
+                status.className = 'status success';
+                status.textContent = `✅ ${this.naturalWidth}x${this.naturalHeight}px`;
+                loadedImages++;
+                updateSummary();
+                console.log(`✅ Cargada: ${restaurantName} - ${url}`);
+            };
+            
+            img.onerror = function() {
+                img.className += ' error';
+                status.className = 'status error';
+                status.textContent = '❌ Error de carga';
+                failedImages++;
+                updateSummary();
+                console.error(`❌ Error: ${restaurantName} - ${url}`);
+                
+                // Mostrar placeholder
+                this.style.display = 'none';
+                const placeholder = document.createElement('div');
+                placeholder.style.cssText = 'width:200px;height:150px;background:#f0f0f0;display:flex;align-items:center;justify-content:center;color:#666;border:2px solid #dc3545;border-radius:8px;margin:10px;';
+                placeholder.textContent = '❌ No se pudo cargar';
+                card.insertBefore(placeholder, status);
+            };
+            
+            card.appendChild(title);
+            card.appendChild(img);
+            card.appendChild(status);
+            card.appendChild(urlDiv);
+            
+            return card;
+        }
+        
+        function runTest() {
+            console.log('🧪 Iniciando test directo de imágenes...');
+            
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.innerHTML = '';
+            
+            restaurantImages.forEach(restaurant => {
+                console.log(`📊 Probando restaurante: ${restaurant.name}`);
+                
+                restaurant.urls.forEach((url, index) => {
+                    const card = createImageTest(url, restaurant.name, index);
+                    resultsDiv.appendChild(card);
+                });
+            });
+            
+            updateSummary();
+        }
+        
+        // Ejecutar test al cargar
+        window.addEventListener('load', runTest);
+        
+        console.log('🚀 Test de imágenes iniciado');
+    </script>
+</body>
+</html>

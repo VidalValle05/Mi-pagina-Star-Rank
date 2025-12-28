@@ -1,0 +1,79 @@
+<svg width="900" height="600" viewBox="0 0 900 600" xmlns="http://www.w3.org/2000/svg">
+  <!-- Fondo beige claro -->
+  <rect width="900" height="600" fill="#FFF8F0"/>
+  
+  <!-- Mapa de Nicaragua - Centrado y más grande -->
+  <g transform="translate(350, 80)">
+    <!-- Forma del país más detallada -->
+    <path d="M 60 200 
+             Q 85 165, 125 172 
+             L 185 180 
+             Q 245 178, 295 185 
+             L 365 195 
+             Q 425 202, 475 215 
+             L 520 228 
+             Q 545 238, 555 265 
+             L 560 295 
+             Q 558 325, 542 350 
+             L 518 375 
+             Q 488 395, 445 408 
+             L 385 420 
+             Q 315 425, 250 418 
+             L 185 408 
+             Q 130 395, 90 370 
+             L 65 345 
+             Q 50 315, 55 280 
+             L 58 245 
+             Q 60 215, 60 200 Z" 
+          fill="#F5E6D3" 
+          stroke="#D4A574" 
+          stroke-width="2.5"
+          opacity="0.95"/>
+    
+    <!-- Lago de Nicaragua (Cocibolca) -->
+    <ellipse cx="440" cy="340" rx="50" ry="38" fill="#C8D9E8" opacity="0.7"/>
+    
+    <!-- Lago de Managua (Xolotlán) -->}
+    <ellipse cx="280" cy="260" rx="40" ry="22" fill="#C8D9E8" opacity="0.7"/>
+    
+    <!-- Nueva Segovia -->
+    <text x="480" y="155" font-size="15" fill="#6B7280" font-weight="500">Nueva Segovia</text>
+    
+    <!-- Matagalpa -->}
+    <text x="340" y="210" font-size="15" fill="#6B7280" font-weight="500">Matagalpa</text>
+    <circle cx="390" cy="225" r="9" fill="#FB923C"/>
+    
+    <!-- León -->
+    <text x="150" y="245" font-size="14" fill="#6B7280" font-weight="500">León</text>
+    <circle cx="200" cy="255" r="9" fill="#FB923C"/>
+    
+    <!-- Managua -->
+    <text x="260" y="285" font-size="17" fill="#374151" font-weight="600">Managua</text>
+    <circle cx="310" cy="290" r="11" fill="#FB923C"/>
+    
+    <!-- Granada -->
+    <text x="400" y="315" font-size="14" fill="#6B7280" font-weight="500">Granada</text>
+    <circle cx="390" cy="325" r="9" fill="#FB923C"/>
+    
+    <!-- Rivas -->
+    <text x="470" y="395" font-size="15" fill="#6B7280" font-weight="500">Rivas</text>
+    <circle cx="490" cy="375" r="9" fill="#FB923C"/>
+  </g>
+  
+  <!-- Logo y texto a la izquierda -->
+  <g transform="translate(60, 180)">
+    <!-- Círculo del logo -->
+    <circle cx="45" cy="45" r="40" fill="#FB923C"/>
+    <!-- Estrella -->
+    <text x="45" y="60" font-size="50" fill="white" text-anchor="middle" font-weight="bold">★</text>
+    
+    <!-- Texto StarRank -->
+    <text x="100" y="65" font-size="52" fill="#1F2937" font-weight="bold">StarRank</text>
+    
+    <!-- Subtítulo línea 1 -->
+    <text x="100" y="105" font-size="19" fill="#6B7280">Calificaciones de restaurantes</text>
+    
+    <!-- Subtítulo línea 2 -->
+    <text x="100" y="132" font-size="19" fill="#6B7280">y bares de toda Nicaragua</text>
+  </g>
+</svg>

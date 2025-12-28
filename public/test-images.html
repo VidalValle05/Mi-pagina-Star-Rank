@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test de Imágenes - StarRank</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .restaurant-card {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .image-test {
+            width: 200px;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin: 10px;
+            border: 2px solid #ddd;
+        }
+        .image-error {
+            border-color: #ff4444;
+        }
+        .image-success {
+            border-color: #44ff44;
+        }
+        .status {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .status.success {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        .status.error {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 Test de Imágenes de Restaurantes</h1>
+        <p>Verificando si las imágenes de los restaurantes se cargan correctamente...</p>
+        
+        <div id="results"></div>
+    </div>
+
+    <script>
+        // URLs de imágenes de los restaurantes
+        const restaurantImages = [
+            {
+                name: "Donde Nando",
+                images: [
+                    "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=400&h=300&fit=crop",
+                    "https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=400&h=300&fit=crop",
+                    "https://images.unsplash.com/photo-1514933651103-005eec06c04b?w=400&h=300&fit=crop",
+                    "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=400&h=300&fit=crop"
+                ]
+            },
+            {
+                name: "El Mirador -Bar Terraza",
+                images: [
+                    "https://i.imgur.com/w7o2D0k.jpeg",
+                    "https://i.imgur.com/Zs7OZZ3.jpeg",
+                    "https://i.imgur.com/mVimI27.jpeg"
+                ]
+            },
+            {
+                name: "Mijuna-Bar",
+                images: [
+                    "https://i.imgur.com/dFfkhE6.jpeg",
+                    "https://i.imgur.com/JzDCHJK.jpeg",
+                    "https://i.imgur.com/TtS4EDM.jpeg"
+                ]
+            },
+            {
+                name: "Casa vieja Restaurante",
+                images: [
+                    "https://i.imgur.com/3WCaDtO.jpeg",
+                    "https://i.imgur.com/dgfpYQU.jpeg"
+                ]
+            },
+            {
+                name: "El Bodegón",
+                images: [
+                    "https://i.imgur.com/cBAeR1X.jpeg",
+                    "https://i.imgur.com/lMvdO0H.jpeg",
+                    "https://i.imgur.com/xiG2kC0.jpeg"
+                ]
+            }
+        ];
+
+        function testImage(url) {
+            return new Promise((resolve) => {
+                const img = new Image();
+                img.onload = () => resolve({ success: true, width: img.width, height: img.height });
+                img.onerror = () => resolve({ success: false, error: 'Failed to load' });
+                img.src = url;
+            });
+        }
+
+        async function testAllImages() {
+            const resultsDiv = document.getElementById('results');
+            
+            for (const restaurant of restaurantImages) {
+                const restaurantDiv = document.createElement('div');
+                restaurantDiv.className = 'restaurant-card';
+                
+                const title = document.createElement('h2');
+                title.textContent = `🍽️ ${restaurant.name}`;
+                restaurantDiv.appendChild(title);
+                
+                for (let i = 0; i < restaurant.images.length; i++) {
+                    const imageUrl = restaurant.images[i];
+                    
+                    const imageContainer = document.createElement('div');
+                    imageContainer.style.display = 'inline-block';
+                    imageContainer.style.margin = '10px';
+                    imageContainer.style.textAlign = 'center';
+                    
+                    const img = document.createElement('img');
+                    img.src = imageUrl;
+                    img.className = 'image-test';
+                    img.alt = `${restaurant.name} - Imagen ${i + 1}`;
+                    
+                    const status = document.createElement('div');
+                    status.textContent = 'Cargando...';
+                    status.className = 'status';
+                    
+                    const urlDiv = document.createElement('div');
+                    urlDiv.style.fontSize = '10px';
+                    urlDiv.style.color = '#666';
+                    urlDiv.style.wordBreak = 'break-all';
+                    urlDiv.textContent = imageUrl;
+                    
+                    imageContainer.appendChild(img);
+                    imageContainer.appendChild(status);
+                    imageContainer.appendChild(urlDiv);
+                    restaurantDiv.appendChild(imageContainer);
+                    
+                    // Test the image
+                    const result = await testImage(imageUrl);
+                    
+                    if (result.success) {
+                        img.className += ' image-success';
+                        status.textContent = `✅ ${result.width}x${result.height}`;
+                        status.className += ' success';
+                    } else {
+                        img.className += ' image-error';
+                        status.textContent = `❌ Error`;
+                        status.className += ' error';
+                    }
+                }
+                
+                resultsDiv.appendChild(restaurantDiv);
+            }
+        }
+
+        // Start testing when page loads
+        window.addEventListener('load', testAllImages);
+    </script>
+</body>
+</html>
